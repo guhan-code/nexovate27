@@ -1,0 +1,727 @@
+/* ========================================================================== */
+/*                        ARCADE HEADER (HUD CONTROL DECK)                    */
+/* ========================================================================== */
+
+html {
+  scroll-padding-top: 112px;
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 80;
+}
+
+/* ------------------------------- LED ticker ------------------------------- */
+
+.led-strip {
+  position: relative;
+  height: 24px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.028) 0 1px,
+      transparent 1px 22px
+    ),
+    linear-gradient(90deg, #100b20, #1f1345 50%, #100b20);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.32);
+}
+.led-strip::before,
+.led-strip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 56px;
+  pointer-events: none;
+}
+.led-strip::before {
+  left: 0;
+  background: linear-gradient(90deg, #100b20, transparent);
+}
+.led-strip::after {
+  right: 0;
+  background: linear-gradient(270deg, #100b20, transparent);
+}
+
+.led-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+  animation: ledScroll 46s linear infinite;
+  will-change: transform;
+}
+.led-strip:hover .led-track {
+  animation-play-state: paused;
+}
+.led-group {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 100%;
+}
+.led-group span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-right: 1.7rem;
+  font-family: var(--font-press-start), monospace;
+  font-size: 0.5rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: rgba(244, 241, 255, 0.74);
+}
+.led-group span i {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: blink 1.4s steps(2, end) infinite;
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+}
+.led-group span:nth-child(2n) i {
+  background: var(--coral);
+  box-shadow: 0 0 8px var(--coral);
+  animation-delay: 0.45s;
+}
+.led-group span:nth-child(3n) i {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+  animation-delay: 0.85s;
+}
+
+@keyframes ledScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes coinShine {
+  0%,
+  60% {
+    left: -70%;
+  }
+  84%,
+  100% {
+    left: 135%;
+  }
+}
+
+/* -------------------------------- main bar -------------------------------- */
+
+.arcade-bar {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 15, 0.94),
+    rgba(8, 8, 15, 0.76)
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.site-header.is-scrolled .arcade-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 6, 12, 0.97),
+    rgba(6, 6, 12, 0.9)
+  );
+  border-bottom-color: rgba(var(--accent-rgb), 0.22);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+}
+.arcade-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.6rem, 1.6vw, 1.4rem);
+  width: 100%;
+  max-width: 1340px;
+  height: 72px;
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 4vw, 3.5rem);
+}
+
+/* coin brand */
+.arcade-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  flex: none;
+}
+.coin-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.coin-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--accent-rgb), 0.62);
+  animation: spinSlow 10s linear infinite;
+  transition: border-color 0.35s;
+}
+.coin-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 900;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #2a1a02;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff6c9,
+    #ffcf4a 42%,
+    #f39a1e 78%,
+    #b86a0a
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.38),
+    inset 0 0 0 4px rgba(120, 70, 0, 0.32),
+    0 6px 18px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(255, 196, 60, 0.28);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.arcade-brand:hover .coin-face {
+  transform: rotate(1turn) scale(1.06);
+}
+.arcade-brand:hover .coin-ring {
+  animation-duration: 3.5s;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  line-height: 1;
+}
+.brand-name {
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: -0.035em;
+  color: var(--cream);
+  white-space: nowrap;
+}
+.brand-year {
+  color: var(--accent);
+  transition: color 0.35s;
+}
+.brand-sub {
+  font-size: 0.4rem;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  color: rgba(244, 241, 255, 0.42);
+}
+
+/* control-deck nav */
+.deck-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.28rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.deck-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem 0.42rem 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: rgba(244, 241, 255, 0.64);
+  transition:
+    color 0.2s,
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.deck-link:hover {
+  color: var(--cream);
+  background: rgba(255, 255, 255, 0.055);
+}
+.deck-key {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.32);
+  font-family: var(--font-press-start), monospace;
+  font-size: 0.4rem;
+  line-height: 1;
+  color: rgba(244, 241, 255, 0.55);
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.deck-link.is-active {
+  color: #0a0a12;
+  background: var(--accent);
+  box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
+}
+.deck-link.is-active .deck-key {
+  color: #0a0a12;
+  border-color: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.12);
+}
+.deck-link.is-active:hover {
+  color: #0a0a12;
+  background: var(--accent-soft);
+}
+
+/* right-hand actions */
+.arcade-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hiscore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 0 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 210, 63, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 210, 63, 0.1),
+    rgba(255, 210, 63, 0.035)
+  );
+  color: #ffd23f;
+  white-space: nowrap;
+}
+.hiscore-label {
+  font-size: 0.4rem;
+  color: rgba(255, 226, 122, 0.72);
+}
+.hiscore-value {
+  font-family: var(--font-press-start), monospace;
+  font-weight: 400;
+  font-size: 0.62rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #ffe27a;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(255, 210, 63, 0.45);
+}
+
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 38px;
+  min-width: 38px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 241, 255, 0.8);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+.sound-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sound-btn[aria-pressed="true"] {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+}
+.sound-state {
+  font-size: 0.4rem;
+  line-height: 1;
+  color: inherit;
+}
+
+/* physical arcade "insert coin" CTA */
+.coin-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 46px;
+  padding: 0 0.95rem 0 0.4rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: linear-gradient(
+    180deg,
+    var(--accent-soft),
+    var(--accent) 46%,
+    var(--accent) 100%
+  );
+  color: #10120a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 rgba(7, 7, 12, 0.72),
+    0 12px 26px -8px rgba(var(--accent-rgb), 0.6);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.2s;
+}
+.coin-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 38%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: coinShine 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.coin-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05) saturate(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 5px 0 rgba(7, 7, 12, 0.72),
+    0 16px 30px -8px rgba(var(--accent-rgb), 0.68);
+}
+.coin-cta:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 rgba(7, 7, 12, 0.72),
+    0 6px 16px -8px rgba(var(--accent-rgb), 0.5);
+}
+.coin-slot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: radial-gradient(circle at 35% 30%, #30364c, #0b0d16 72%);
+  color: #ffd23f;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+.coin-cta-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  line-height: 1;
+  text-align: left;
+}
+.coin-cta-cap {
+  font-size: 0.38rem;
+  line-height: 1.2;
+  color: rgba(16, 18, 10, 0.64);
+}
+.coin-cta-main {
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 800;
+  font-size: 0.66rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.coin-cta.is-block {
+  width: 100%;
+  height: 54px;
+  justify-content: flex-start;
+  padding: 0 1rem 0 0.45rem;
+}
+.coin-cta.is-block .coin-cta-main {
+  font-size: 0.78rem;
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--cream);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    background 0.2s;
+}
+.menu-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* bottom accent progress line */
+.xp-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+.xp-fill {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), var(--coral), var(--violet));
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.7);
+}
+
+/* ------------------------------- mobile menu ------------------------------- */
+
+.mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  padding: 0 clamp(1.15rem, 4vw, 3.5rem) 1.4rem;
+  background: linear-gradient(180deg, #0c0b18 0%, #07070c 100%);
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.32);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+  animation: menuIn 0.25s ease both;
+}
+.mobile-menu[hidden] {
+  display: none;
+}
+.mobile-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.85rem 0.15rem 0.7rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+}
+.mobile-menu-head .hud {
+  font-size: 0.44rem;
+  color: rgba(244, 241, 255, 0.45);
+}
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.8rem;
+}
+.mobile-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-unbounded), sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.mobile-link .deck-key {
+  width: 26px;
+  height: 26px;
+  font-size: 0.46rem;
+}
+.mobile-link svg:last-child {
+  margin-left: auto;
+  opacity: 0.45;
+}
+.mobile-link:hover,
+.mobile-link.is-active {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  background: rgba(var(--accent-rgb), 0.09);
+  color: var(--accent);
+  transform: translateX(3px);
+}
+.mobile-link.is-active .deck-key {
+  color: #0a0a12;
+  background: var(--accent);
+  border-color: transparent;
+}
+.mobile-menu-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+.mobile-menu-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-inline: 0.2rem;
+}
+.mobile-menu-meta .hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.42rem;
+  line-height: 1.6;
+  color: rgba(244, 241, 255, 0.45);
+}
+.mobile-menu-meta .hud svg {
+  color: #ffd23f;
+}
+
+/* -------------------------------- responsive ------------------------------- */
+
+@media (max-width: 1100px) {
+  .deck-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 900px) {
+  .sound-state {
+    display: none;
+  }
+  .sound-btn {
+    width: 38px;
+    padding: 0;
+  }
+  .hiscore-label {
+    display: none;
+  }
+  .hiscore {
+    padding: 0 0.65rem;
+  }
+}
+
+@media (max-width: 560px) {
+  html {
+    scroll-padding-top: 98px;
+  }
+  .led-strip {
+    height: 22px;
+  }
+  .led-group span {
+    font-size: 0.42rem;
+    gap: 0.4rem;
+    padding-right: 1.2rem;
+  }
+  .arcade-bar-inner {
+    height: 62px;
+    gap: 0.4rem;
+    padding-inline: 1rem;
+  }
+  .arcade-brand {
+    gap: 0.55rem;
+  }
+  .coin-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .coin-face {
+    font-size: 0.9rem;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand-name {
+    font-size: 0.86rem;
+  }
+  .arcade-actions {
+    gap: 0.35rem;
+  }
+  .hiscore {
+    height: 34px;
+    gap: 0.3rem;
+    padding: 0 0.55rem;
+  }
+  .hiscore-value {
+    font-size: 0.52rem;
+  }
+  .sound-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+  .menu-toggle {
+    width: 34px;
+    height: 34px;
+  }
+  .coin-cta {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+  .coin-cta .coin-cta-text {
+    display: none;
+  }
+  .coin-cta .coin-slot {
+    width: 32px;
+    height: 32px;
+  }
+  .coin-cta.is-block {
+    width: 100%;
+    height: 54px;
+    padding: 0 1rem 0 0.45rem;
+    justify-content: flex-start;
+  }
+  .coin-cta.is-block .coin-cta-text {
+    display: flex;
+  }
+  .mobile-menu {
+    max-height: calc(100dvh - 84px);
+    padding-inline: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand-text {
+    display: none;
+  }
+}
